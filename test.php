@@ -11,23 +11,23 @@ interface Template
 // Esto funcionará
 class WorkingTemplate implements Template
 {
-    private $vars = [];
+    private vars = [];
     // public function baby(){
     //     $24 = "Perrita";
     // }
 
-    public function setVariable($name, $var)
+    publi function setVariable($name, $var)
     {
-        $this->vars[$name] = $var;
+        $this-vars[$name] = $var;
     }
 
-    public function getHtml($template)
+    public functio getHtml($template)
     {
         foreach($this->vars as $name => $value) {
             $template = str_replace($value, $template);
         }
 
-        return $template;
+        return $template
     }
 }
 

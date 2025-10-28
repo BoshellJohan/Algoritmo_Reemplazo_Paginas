@@ -5,6 +5,15 @@ import sys
 
 VERBOSE = 1
 
+class ParseErrors():
+    def __init__(self):
+        self.errors = []
+        self.errors_count = 0
+    
+    def add_error(self, message):
+        self.errors.append(message)
+        self.errors_count += 1
+
 # ==============================
 # Programa principal
 # ==============================
@@ -289,9 +298,10 @@ def p_empty(p):
 # ==============================
 def p_error(p):
     if p is not None:
-        raise SyntaxError(f"ERROR SINTACTICO en linea {p.lexer.lineno}: token inesperado '{p.value}'")
+        parser.errok()
+        error_tracker.add_error(f"ERROR SINTACTICO en linea {p.lexer.lineno}: token inesperado '{p.value}'")
     else:
-        raise SyntaxError("ERROR SINTACTICO: fin de archivo inesperado.")
+        print("ERROR SINTACTICO: fin de archivo inesperado.")
 
 # ==============================
 # Compilador principal
@@ -308,7 +318,13 @@ if __name__ == '__main__':
         data = f.read()
 
     try:
+        error_tracker = ParseErrors()
         parser.parse(data, tracking=True)
-        print("[OK] El parser reconocio correctamente todo.")
+        if error_tracker.errors_count == 0:
+            print("[OK] El parser reconocio correctamente todo.")
+        else:
+            print(f"[ERROR] Se encontraron {error_tracker.errors_count} errores de sintaxis.")
+            for err in error_tracker.errors:
+                print(err)
     except SyntaxError as e:
         print(e)
