@@ -9,7 +9,7 @@ class ParseErrors():
     def __init__(self):
         self.errors = []
         self.errors_count = 0
-    
+
     def add_error(self, message):
         self.errors.append(message)
         self.errors_count += 1
@@ -296,12 +296,38 @@ def p_empty(p):
 # ==============================
 # Manejo de errores
 # ==============================
+tokens_error = (
+    'SEMICOLON',
+    'CURLY_CLOSE',
+    # ... otros tokens ...
+)
+
+# ==============================
+# Manejo de errores (MODO PÁNICO)
+# ==============================
 def p_error(p):
-    if p is not None:
-        parser.errok()
-        error_tracker.add_error(f"ERROR SINTACTICO en linea {p.lexer.lineno}: token inesperado '{p.value}'")
-    else:
-        print("ERROR SINTACTICO: fin de archivo inesperado.")
+    if p is None:
+        error_tracker.add_error("ERROR SINTACTICO: Fin de archivo inesperado.")
+        return
+
+    linea = p.lineno
+    valor = p.value
+    tipo = p.type
+    error_tracker.add_error(f"ERROR SINTACTICO en linea {linea}: token inesperado '{valor}' (tipo: {tipo})")
+
+    while True:
+        # Obtener el siguiente token del lexer
+        tok = parser.token()
+
+        # Si no hay más tokens (fin de archivo) o si encontramos
+        # un token de sincronización, paramos de descartar.
+        if not tok:
+            error_tracker.add_error("Se alcanzo el fin de archivo durante la recuperacion de error.")
+            break
+
+        if tok.type == 'SEMICOLON' or tok.type == 'CURLY_CLOSE':
+            parser.errok()
+            return tok
 
 # ==============================
 # Compilador principal
@@ -323,7 +349,7 @@ if __name__ == '__main__':
         if error_tracker.errors_count == 0:
             print("[OK] El parser reconocio correctamente todo.")
         else:
-            print(f"[ERROR] Se encontraron {error_tracker.errors_count} errores de sintaxis.")
+            print(f"[ERROR] Se encontraron {error_tracker.errors_count - 1} errores de sintaxis.")
             for err in error_tracker.errors:
                 print(err)
     except SyntaxError as e:
