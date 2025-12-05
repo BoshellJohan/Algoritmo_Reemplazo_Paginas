@@ -1,47 +1,30 @@
 <?php
 
-// Declaración de la interfaz 'Template'
-interface Template
-{
-    public function setVariable($name, $var);
-    public function getHtml($template);
+// Interfaz de utilidad
+interface Utility {
+    public function process($data);
+    public function display($content);
 }
 
-// Implementación de la interfaz
-// Esto funcionará
-class WorkingTemplate implements Template
-{
-    private $vars = [];
-    // public function baby(){
-    //     $24 = "Perrita";
-    // }
+// Clase que implementa correctamente la interfaz
+class MyUtility implements Utility {
+    private $name;
 
-    public function setVariable($name, $var)
-    {
-        $this->vars[$name] = $var;
+    public function process($data) {
+        $result = 42;
+        return $result;
     }
 
-    public function getHtml($template)
-    {
-        foreach($this->vars as $name => $value) {
-            $template = str_replace($value, $template);
-        }
-
-        return $template;
+    public function display($content) {
+        $output = 100;
+        return $output;
     }
 }
 
-// Esto no funcionará
-// Fatal error: Class BadTemplate contains 1 abstract methods
-// and must therefore be declared abstract (Template::getHtml)
-class BadTemplate implements Template
-{
-    private $vars = [];
-
-    public function setVariable($name, $var)
-    {
-        $this->vars[$name] = $var;
-    }
+// Función simple
+public function calculate($x, $y) {
+    $sum = 50;
+    return $sum;
 }
 
 ?>
